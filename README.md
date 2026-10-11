@@ -142,6 +142,10 @@ O impedimento é simplificado: considera posição no lançamento e participa qu
 
 O FIFA original não foi executado e não houve comparação lado a lado da física. Portanto, não há alegação de jogabilidade idêntica. Esta base serve para iterarmos os controles e depois trocarmos arte, estádio, times e regras.
 
+## Versão e deploy
+
+A versão aparece na home (abaixo do JOGAR) e no rodapé. Ela vem de `window.COPA94_VERSION` no fim do `index.html`: suba o número a cada deploy (1.0.1 → 1.0.2 para ajustes, 1.1.0 para novidades). Cada push na `main` publica em https://copa-94.vercel.app.
+
 ## Arquivos e proveniência
 
 - `match.js`: motor de física, controles, IA, arbitragem, renderização e áudio.

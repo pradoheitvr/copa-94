@@ -100,3 +100,4 @@ canvas.rv-stage{position:static;inset:auto;display:block;width:100%;height:auto;
 .offers .card,.market .current .card{aspect-ratio:3/4.7}.offers .card .at,.market .current .card .at{font-size:7px}
 .benchswap .offer .card{width:clamp(72px,8vw,96px)}.market{min-height:0}
 .benchswap{margin-top:18px}
+.ver{color:#e6c34a;font-weight:900}
