@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "jump_header_frames": [
+    191,
+    192,
+    193,
+    192
+  ],
+  "throw_in_hold_release": [
+    386,
+    389
+  ],
+  "arrow_keys": true,
+  "keeper_dive_frames": [
+    870,
+    871,
+    822,
+    823,
+    823
+  ],
+  "celebration_distinct_frames": 101,
+  "left_mirrored": true,
+  "human_backpedal": false,
+  "plain_foul_referee_walks": true,
+  "run_fps": 14,
+  "turn_step_ms": 50,
+  "turn_path_octants": [
+    0,
+    7,
+    6,
+    5,
+    4
+  ],
+  "backpedal_reverse_cycle": true,
+  "card_pose_sequence": [
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    3,
+    2,
+    1,
+    0,
+    -1
+  ],
+  "card_gesture_seconds_after_walk": 2.6,
+  "pace": 0.58,
+  "world_speed_reduction_percent": 42,
+  "one_second_controlled_distance": 85.82,
+  "previous_one_second_distance": 147.97,
+  "frame_changes_per_second": 13,
+  "signed_anchor_fix": true,
+  "cycle_length": 12,
+  "directional_turn_debounce_ms": 85,
+  "interpolated_positions_verified": true,
+  "all_motion_ids_exist": true,
+  "native_animation_tables_verified": false
+}

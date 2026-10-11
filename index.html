@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09140f"><title>Copa 94 — Draft</title><link rel="icon" href="data:,">
+<meta name="description" content="Uma recriação local de futebol isométrico com os sprites extraídos da demo de FIFA International Soccer.">
+<link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+<main class="app">
+ <header><a class="identity" href="./" aria-label="Copa 94"><span class="crest">94</span><span>COPA <b>94</b><small>DRAFT · COPAS 94 E 98</small></span></a><nav aria-label="Opções"><button id="sound" aria-pressed="true">Som ligado</button><button id="camera" aria-pressed="false">Visão ampla</button><button id="pause">Pausar</button><button id="full">Tela cheia ↗</button></nav></header>
+ <section class="cabinet" aria-label="Jogo de futebol"><div class="viewport" id="viewport">
+  <canvas id="game" width="768" height="432" tabindex="0" aria-label="Use WASD ou as setas para mover, C para passar, Z para desarmar em pé, espaço para chutar ou dar carrinho, Shift para correr."></canvas>
+  <div class="overlay" id="menu"><div class="intro"><div class="eyebrow" id="eyebrow">COPA DRAFT · 7 JOGOS ELIMINATÓRIOS</div><h1 id="title">O futebol<br>voltou a <em>1994.</em></h1><p id="description">Os pixels originais. A bola nos seus pés.<br>Monte sua seleção com craques de 94 e 98 e leve a Copa.</p><div class="modes"><button class="play hidden" id="play" disabled tabindex="-1" aria-hidden="true">CARREGANDO SPRITES…</button><button class="play" id="draftBtn" disabled>CARREGANDO SPRITES…</button></div><div class="micro">CAMPO ABERTO / CONTROLES FLUIDOS / SEM INSTALAÇÃO</div></div></div>
+  <div class="overlay pausebox hidden" id="pausebox" role="dialog" aria-label="Pausa"><div class="pmenu"><div class="eyebrow">PAUSA</div><h2>Jogo pausado</h2><button class="play" id="pResume">CONTINUAR ▶</button><button class="ghost" id="pExit">SAIR PARA O MENU</button><p id="pNote">P ou Esc para continuar.</p></div></div>
+  <div class="overlay draft hidden" id="draft" aria-live="polite"></div>
+ </div></section>
+ <div class="controls"><span><kbd>W A S D</kbd> ou <kbd>← ↑ → ↓</kbd> movimento</span><span><kbd>C</kbd> passe / trocar</span><span><kbd>ESPAÇO</kbd> chute / carrinho</span><span><kbd>SHIFT</kbd> correr</span><span><kbd>Z</kbd> desarme / lançamento</span><span><kbd>P</kbd> pausa</span></div>
+ <div class="bottom"><p id="status" aria-live="polite">Carregando os assets extraídos da demo…</p><span class="build">RECRIAÇÃO LOCAL · MOTOR NOVO</span></div>
+ <details><summary>Como jogar e o que está nesta versão</summary><div class="notes"><p>Você controla a sua seleção do Draft. O movimento acompanha a tela: W ou ↑ sobe, D ou → vai para a direita. A seta marca seu jogador. Com a bola, mire com WASD ou as setas e pressione C para um passe ao companheiro nessa direção. Sem a bola, C troca o jogador.</p><p>Sem posse, pressione Z perto da bola para uma investida e desarme em pé. Chegue pela frente ou pelo lado: não dá para tirar a bola atravessando as costas do adversário. Há um intervalo curto entre tentativas; só encostar não rouba a posse. Com posse, Z continua sendo lançamento.</p><p>Segure espaço e solte para chutar; segure W/S (ou ↑/↓) junto para mirar no canto. Sem posse, espaço faz um carrinho: acertar a bola primeiro permite um desarme limpo; atingir o corpo antes da bola pode causar falta e cartão. Espaço também tenta cabecear uma bola alta próxima. Shift acelera, mas exige mais cuidado no domínio.</p><p>Os goleiros têm alcance e velocidade menores, dão mais rebotes e podem falhar nos chutes alcançados. A chance varia de 18% a 35%; não significa essa porcentagem de gols, pois a bola ainda precisa entrar na meta. Cada chute é avaliado uma vez. Dois tempos de dois minutos reais, com juiz, reposições e impedimento simplificado. O campo e os desenhos são da demo; os uniformes são adaptações de paleta. Física, IA e regras são desta recriação.</p></div></details>
+</main>
+<script src="assets/sprites.js"></script><script src="assets/kits.js?v=1"></script><script src="assets/sounds.js?v=4"></script><script src="boards.js?v=7"></script><script src="draft.js?v=16" defer></script><script src="match.js?v=31"></script>
+</body></html>

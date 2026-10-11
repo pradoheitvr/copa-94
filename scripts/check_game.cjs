@@ -1,0 +1,34 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const path=require('node:path'),root=path.resolve(__dirname,'..');
+const draw=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const elements=new Map(),el=()=>({dataset:{},style:{},classList:{add(){},remove(){}},getContext:()=>draw,setAttribute(){},focus(){},blur(){},addEventListener(){}});
+const document={getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},addEventListener(){},hidden:false};
+let code=fs.readFileSync(path.join(root,'match.js'),'utf8').replace('async function load(){',`globalThis.test={begin,update,physics,render,pass,shot,pause,kickoff,receive,placePossession,checkBoundary,onDown,onUp,foul,stoppage,prepareRestart,offsideCandidates,get:()=>({state,players,ball,selected,referee,score,time,period,freeze,stats,restart,offside,events}),set:(v)=>{if('loaded'in v)loaded=v.loaded;if('freeze'in v)freeze=v.freeze;if('ball'in v)ball=v.ball;if('selected'in v)selected=v.selected;if('time'in v)time=v.time;if('state'in v)state=v.state;if('offside'in v)offside=v.offside;if('restart'in v)restart=v.restart}};async function load(){`);
+const runtime={document,window:{},Image:class{set src(x){queueMicrotask(()=>this.onload())}},queueMicrotask,addEventListener(){},requestAnimationFrame(){},console,Math};
+vm.createContext(runtime);vm.runInContext(fs.readFileSync(path.join(root,'assets/sprites.js'),'utf8'),runtime);vm.runInContext(code,runtime);
+setImmediate(()=>{const t=runtime.test;const step=(n=120)=>{for(let i=0;i<n;i++){t.update(1/120);if(i%120===0)t.render()}};
+const key=(code,down=true)=>t[down?'onDown':'onUp']({code,repeat:false,target:{tagName:'CANVAS'},preventDefault(){}});
+const ball=(v={})=>({x:500,y:340,z:0,vx:0,vy:0,vz:0,owner:null,last:0,safe:.5,spin:0,passFrom:null,...v});
+t.begin();assert.equal(t.get().players.length,22);step(110);const a={...t.get().selected};key('KeyD');step(90);key('KeyD',false);assert.ok(t.get().selected.x>a.x+40);assert.ok(t.get().selected.y>a.y,'D is screen right, not field-x only');
+t.begin();step(110);t.pass();assert.equal(t.get().stats[0].passes,1);assert.equal(t.get().ball.owner,null);step(180);console.log('Pass outcome:',t.get().stats[0].completed,t.get().ball.owner);assert.ok(t.get().stats[0].completed>=1,'pass must arrive and be controlled');
+t.begin();step(110);key('Space');step(40);key('Space',false);assert.equal(t.get().stats[0].shots,1);assert.equal(t.get().ball.owner,null);
+t.pause();const at=t.get().time;step();assert.equal(t.get().time,at);t.pause();step(40);assert.ok(t.get().time>at);
+t.begin();t.set({freeze:0,ball:ball({x:1052,y:340,z:8,vx:400})});t.checkBoundary({x:1049,y:340,z:8});assert.equal(t.get().score[0],1);step(480);assert.equal(t.get().score[0],1);
+t.begin();t.set({freeze:0,ball:ball({x:1053,y:382,z:8,vx:400})});t.checkBoundary({x:1049,y:382,z:8});assert.equal(t.get().score[0],0);assert.ok(t.get().ball.vx<0,'post should deflect');
+t.begin();t.set({freeze:0,ball:ball({x:1053,y:340,z:38,vx:400})});t.checkBoundary({x:1049,y:340,z:38});assert.equal(t.get().score[0],0);assert.ok(t.get().ball.vx<0,'crossbar should deflect');
+t.begin();t.set({freeze:0,ball:ball({x:500,y:-4,vy:-300})});t.checkBoundary({x:500,y:2,z:0});assert.equal(t.get().restart.label,'LATERAL');assert.equal(t.get().restart.team,1);step(300);assert.ok(!t.get().restart||!t.get().restart.ready,'AI must restart play');
+t.begin();t.set({freeze:0,ball:ball({x:1053,y:150,last:1})});t.checkBoundary({x:1049,y:150,z:0});assert.equal(t.get().restart.label,'ESCANTEIO');assert.equal(t.get().restart.team,0);
+t.begin();t.set({freeze:0,ball:ball({x:1053,y:150,last:0})});t.checkBoundary({x:1049,y:150,z:0});assert.equal(t.get().restart.label,'TIRO DE META');assert.equal(t.get().restart.team,1);
+t.begin();t.set({freeze:0});let s=t.get(),p=s.players[12],victim=s.players[10];victim.x=970;victim.y=340;p.fx=victim.fx=1;p.fy=victim.fy=0;t.foul(p,victim);assert.equal(t.get().restart.label,'PÊNALTI');assert.equal(p.cards,1);assert.ok(t.get().referee.cardT>=0);
+t.begin();t.set({freeze:0});s=t.get();p=s.players[12];victim=s.players[10];victim.x=500;victim.y=340;p.fx=victim.fx=1;p.fy=victim.fy=0;p.cards=1;t.foul(p,victim);assert.ok(p.sentOff);assert.equal(t.get().restart.label,'FALTA');
+t.begin();t.set({freeze:0});s=t.get();p=s.players[9];p.x=950;p.y=300;t.set({ball:ball({x:800,y:300}),offside:{team:0,candidates:[9]}});t.receive(p);assert.equal(t.get().restart.label,'IMPEDIMENTO');assert.equal(t.get().stats[0].offsides,1);
+// Successful sliding tackle contacts the ball, not the player's back.
+t.begin();t.set({freeze:0});s=t.get();victim=s.players[10];victim.x=500;victim.y=340;victim.fx=1;victim.fy=0;t.placePossession(victim);victim.lock=0;p=s.players[12];p.x=527;p.y=340;p.slide=.3;p.lock=.5;t.physics(1/120);assert.equal(t.get().ball.owner,12);assert.equal(t.get().stats[1].fouls,0);
+// Fast ball goes to keeper hands or is parried, not automatically counted as a goal.
+t.begin();t.set({freeze:0});s=t.get();const keeper=s.players[11];t.set({ball:ball({x:keeper.x-8,y:keeper.y,z:15,vx:650,safe:0})});t.physics(1/120);assert.equal(t.get().stats[1].saves,1);
+// Complete unattended match, numerical stability, side change, restart timeout.
+t.begin();step(110);t.shot(.5);for(let i=0;i<80000&&t.get().state!=='finished';i++){t.update(1/120);if(i%120===0){const s=t.get();assert.ok(s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));assert.ok(Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.z));t.render()}}
+assert.equal(t.get().state,'finished');assert.equal(t.get().period,2);const finalMatch={score:t.get().score,stats:t.get().stats,time:t.get().time,events:t.get().events.slice(-8)};console.log('Full match:',JSON.stringify(finalMatch));t.begin();assert.equal(t.get().score.join('-'),'0-0');assert.ok(t.get().players.every(p=>p.cards===0&&!p.sentOff));
+fs.writeFileSync(path.join(root,'VALIDACAO-JOGO.json'),JSON.stringify({ok:true,simulation_step_hz:120,complete_match:true,halftime:true,rematch:true,checks:['loading','22 players','screen-relative WASD','controlled possession','completed pass','charged shot','pause/resume','single goal and kickoff','post deflection','crossbar deflection','throw-in','corner','goal-kick','foul and penalty','yellow card','second yellow and red','offside on receipt','fair sliding tackle','keeper save','full match finite physics','halftime','rematch reset'],last_simulated_match:finalMatch,browser_validation:'See VALIDACAO-JOGO.md for actual UI tests. These tests use a DOM/canvas stub, not an emulator.'},null,2));
+console.log('PASS: loading, 22 players, movement, possession, pass completion, charged shot, pause, goal/restart, posts/crossbar, throws/corners/goal-kicks, penalty/cards/red, offside, fair tackle, keeper save, halftime/full match/rematch.');
+});

@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "simulation_step_hz": 120,
+  "complete_match": true,
+  "halftime": true,
+  "rematch": true,
+  "checks": [
+    "loading",
+    "22 players",
+    "screen-relative WASD",
+    "controlled possession",
+    "completed pass",
+    "charged shot",
+    "pause/resume",
+    "single goal and kickoff",
+    "post deflection",
+    "crossbar deflection",
+    "throw-in",
+    "corner",
+    "goal-kick",
+    "foul and penalty",
+    "yellow card",
+    "second yellow and red",
+    "offside on receipt",
+    "fair sliding tackle",
+    "keeper save",
+    "full match finite physics",
+    "halftime",
+    "rematch reset"
+  ],
+  "last_simulated_match": {
+    "score": [
+      0,
+      1
+    ],
+    "stats": [
+      {
+        "passes": 16,
+        "completed": 0,
+        "shots": 1,
+        "saves": 1,
+        "rebounds": 1,
+        "keeperErrors": 0,
+        "tackles": 3,
+        "tackleAttempts": 4,
+        "fouls": 0,
+        "possession": 30.53700000000248,
+        "corners": 0,
+        "offsides": 0
+      },
+      {
+        "passes": 63,
+        "completed": 20,
+        "shots": 2,
+        "saves": 1,
+        "rebounds": 1,
+        "keeperErrors": 0,
+        "tackles": 28,
+        "tackleAttempts": 33,
+        "fouls": 0,
+        "possession": 38.51199999999864,
+        "corners": 0,
+        "offsides": 0
+      }
+    ],
+    "time": 240.00833333327938,
+    "events": [
+      {
+        "type": "throw-in",
+        "team": 1,
+        "detail": "",
+        "time": 230.85
+      },
+      {
+        "type": "pass",
+        "team": 1,
+        "detail": "BATISTUTA",
+        "time": 230.85
+      },
+      {
+        "type": "tackle",
+        "team": 1,
+        "detail": "standing",
+        "time": 232.95
+      },
+      {
+        "type": "pass",
+        "team": 1,
+        "detail": "CANIGGIA",
+        "time": 233.82
+      },
+      {
+        "type": "tackle",
+        "team": 1,
+        "detail": "standing",
+        "time": 235.83
+      },
+      {
+        "type": "pass",
+        "team": 1,
+        "detail": "BALBO",
+        "time": 236.48
+      },
+      {
+        "type": "throw-in",
+        "team": 0,
+        "detail": "",
+        "time": 238.87
+      },
+      {
+        "type": "pass",
+        "team": 0,
+        "detail": "ROMARIO",
+        "time": 238.87
+      }
+    ]
+  },
+  "browser_validation": "See VALIDACAO-JOGO.md for actual UI tests. These tests use a DOM/canvas stub, not an emulator."
+}

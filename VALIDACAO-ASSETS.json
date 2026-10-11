@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "atlas_crops_pixel_exact": 3722,
+  "source_records": 1861,
+  "source_sha256": "fd2207324e241a5941ce3c2e1ca3627ab9fdaf891c160dbdc09a9cef0cff1915",
+  "pitch_pixels_unchanged": true,
+  "native_engine_animation_tables_verified": false,
+  "kit_palette_adapted": true,
+  "publicly_hosted": false,
+  "files": {
+    "assets\\field.png": "84862088d2371871d9180d520bfb277b19620b9db9cfe8346a6e4d69bca11466",
+    "assets\\sprites.js": "66c8407f4544b0e622640e64cb5fd9c33048b2ae920148ae53f099856486c198",
+    "assets\\team-0.png": "354f5e821606d27bd3d2bfc9074a2f9929e497979c4bd2f6c3a79375b3151617",
+    "assets\\team-1.png": "47a3da4a52de7c1566a0158ef3cdf554633986870a8fae7f9583136cd66853c5"
+  },
+  "errors": []
+}

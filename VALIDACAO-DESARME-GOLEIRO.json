@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "standing_tackle_key": "Z",
+  "standing_reach": 30,
+  "no_automatic_theft": true,
+  "body_shielding": true,
+  "short_lunge_and_cooldown": true,
+  "clean_slide_verified": true,
+  "body_first_slide_foul_verified": true,
+  "one_keeper_roll_per_incoming_shot": true,
+  "keeper_miss_range": [
+    0.18,
+    0.35
+  ],
+  "distribution_for_600_speed_shot": {
+    "samples": 10000,
+    "expected": {
+      "miss": 0.24666666666666665,
+      "rebound": 0.6152222222222222,
+      "hold": 0.13811111111111113
+    },
+    "observed": {
+      "miss": 2468,
+      "rebound": 6045,
+      "hold": 1487
+    }
+  },
+  "rebound_keeps_ball_live": true
+}

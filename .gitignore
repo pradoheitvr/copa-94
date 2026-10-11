@@ -1,0 +1,6 @@
+# Local scratch / OS files
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
