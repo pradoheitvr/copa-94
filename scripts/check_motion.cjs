@@ -27,7 +27,7 @@ m.begin();m.setup();const me=m.get().selected;m.onDown({code:'KeyA',target:{tagN
 assert.equal(me.animDir,4,'A faces screen-left');assert.equal(m.playerFlip(me),true,'left side is mirrored');assert.ok(!me.back,'human never backpedals');assert.ok(m.runSets.some(set=>set[0].includes(m.playerFrame(me))),'uses the E run block');m.onUp({code:'KeyA'});
 for(const set of m.runSets)for(const o of [3,4,5])assert.equal(JSON.stringify(set[o]),JSON.stringify(set[{3:1,4:0,5:7}[o]]));assert.equal(JSON.stringify(m.idle),"[2,3,4,3,2,1,0,1]");
 // Foul without card: referee still walks to the offender, no gesture.
-m.begin();m.setup();const g2=m.get(),o2=g2.players[16],v2=g2.players[8],r2=g2.referee;o2.x=600;o2.y=250;v2.x=610;v2.y=250;o2.fx=1;o2.fy=0;v2.fx=-1;v2.fy=0;o2.cards=0;m.foul(o2,v2);assert.equal(o2.cards,0);assert.equal(r2.cardT,0);let gest=false;
+m.begin();m.setup();const g2=m.get(),o2=g2.players[16],v2=g2.players[8],r2=g2.referee;o2.x=600;o2.y=250;v2.x=610;v2.y=250;o2.fx=1;o2.fy=0;v2.fx=-1;v2.fy=0;o2.cards=0;g2.ball.owner=null;g2.ball.x=5;g2.ball.y=5;m.foul(o2,v2);assert.equal(o2.cards,0);assert.equal(r2.cardT,0);let gest=false;
 for(let i=0;i<120*5&&r2.cardT>=0;i++){m.update(1/120);if(m.cardPose(r2)>=0)gest=true}assert.ok(!gest,'no card gesture on a plain foul');assert.ok(Math.hypot(r2.x-o2.x,r2.y-o2.y)<60,'referee walked to the offender');
 // Keeper: dive plays launch -> flight -> landing; celebration uses the bank.
 m.begin();m.setup();const gk=m.get().players.find(q=>q.team===1&&q.gk),dives=[];gk.dive=m.TUNING.kickDuration&&0.40;gk.diveHigh=false;gk.diveLeft=true;for(let k=0;k<5;k++){gk.dive=0.40*(1-(k+.5)/5);dives.push(m.playerFrame(gk))}

@@ -72,9 +72,33 @@ function save(){}
 function newRun(){const tiers=[...TEAMS].sort((a,b)=>avg(a)-avg(b)),pick=(from,to)=>{const opts=tiers.slice(from,to).filter(t=>!opp.includes(t.code));return opts[rand(opts.length)].code},opp=[];
  // Opponents get stronger each round, drawn from overlapping strength bands.
  for(let i=0;i<ROUNDS.length;i++){const a=Math.round(i*(tiers.length-5)/(ROUNDS.length-1));opp.push(pick(a,a+5))}
- run={econ:2,market:{},lastEarned:null,slots:Array(11).fill(null),coins:0,round:0,opponents:opp,results:[],status:'initials',code:null,form:null,formOptions:shuffle([...FORM_LIST]).slice(0,3),kitOptions:shuffle(Object.keys(HOME_KITS)).slice(0,3),kit:null};save()}
+ run={econ:2,market:{},lastEarned:null,slots:Array(11).fill(null),coins:0,round:0,opponents:opp,results:[],status:'initials',code:null,form:null,formOptions:shuffle([...FORM_LIST]).slice(0,3),kitOptions:shuffle(Object.keys(HOME_KITS)).slice(0,3),kit:null,bench:[],energy:{},susp:{},inj:{},yellows:{},tactics:{press:'normal',width:'balanced'},mod:Object.keys(MODS)[rand(Object.keys(MODS).length)]};save()}
 // A player who went to both Cups (Bebeto, Batistuta, Maldini...) can only be drafted once.
-const used=()=>new Set(run.slots.filter(Boolean).map(p=>p.name));
+const used=()=>new Set([...run.slots.filter(Boolean),...(run.bench||[])].map(p=>p.name));
+// Bench: three reserves (DEF, MID, FWD) drawn from the mid-rated pool once the XI is set.
+// Run modifier: one per Copa, drawn at the start.
+const MODS={chuva:['CHUVA','Gramado molhado: a bola corre mais.'],goleiro:['GOLEIRO ILUMINADO','Seu goleiro alcança e reage melhor.'],calor:['CALOR','O fôlego cai 40% mais rápido, para os dois times.'],artilheiro:['ARTILHEIRO','Cada gol vale 4 moedas.'],torcida:['TORCIDA A FAVOR','Seu time corre 3% mais.']};
+const cpg=()=>run?.mod==='artilheiro'?4:COINS_PER_GOAL,clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Attributes from rating + position + a fixed per-name variation: VEL, CHU, PAS, DES.
+const ATTR_OFF={GK:[-6,-15,-5,0],DEF:[-2,-8,-3,5],MID:[0,-2,4,-2],FWD:[2,4,-2,-10]};
+function hashN(s,k){let h=2166136261^(k*7919);for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%9)-4}
+function attrs(p,bonus=0){const o=ATTR_OFF[p.group]||[0,0,0,0],[vel,chu,pas,des]=o.map((v,k)=>clampN(Math.round(p.rating+bonus+v+hashN(p.name,k)),45,99));return{vel,chu,pas,des}}
+// Chemistry: 3+ from one nation = +1 each (5+ = +2); 8+ from the same Cup = +1 to them. Max +3.
+function chem(){const xi=run.slots.filter(Boolean),by={},yr={},notes=[],bonus={};for(const p of xi){by[p.team]=(by[p.team]||0)+1;const y=teamOf(p.team).year;yr[y]=(yr[y]||0)+1}
+ for(const [c,n] of Object.entries(by))if(n>=3){const b=n>=5?2:1;notes.push(teamOf(c).name+' ×'+n+' +'+b);for(const p of xi)if(p.team===c)bonus[p.name]=(bonus[p.name]||0)+b}
+ for(const [y,n] of Object.entries(yr))if(n>=8){notes.push('Copa de '+y+' ×'+n+' +1');for(const p of xi)if(String(teamOf(p.team).year)===y)bonus[p.name]=(bonus[p.name]||0)+1}
+ for(const k in bonus)bonus[k]=Math.min(3,bonus[k]);return{bonus,notes}}
+// Suspensions (red, or 2 yellows across games) and injuries keep a player out; a reserve steps in.
+const isOut=n=>(run.susp?.[n]||0)>0||(run.inj?.[n]||0)>0;
+function lineup(){const taken=new Set(),swaps=[];const xi=run.slots.map((p,i)=>{if(i===0||!isOut(p.name))return p;const cands=(run.bench||[]).filter(b=>!taken.has(b.name)&&!isOut(b.name)),b=cands.find(b=>b.group===slotGroup(i))||cands[0];if(!b)return p;taken.add(b.name);swaps.push(p.name+' → '+b.name);return b});
+ return{xi,bench:(run.bench||[]).filter(b=>!taken.has(b.name)&&!isOut(b.name)),swaps}}
+const TACT={press:[['high','PRESSÃO ALTA'],['normal','NORMAL'],['low','RECUADO']],width:[['wide','PONTAS'],['balanced','EQUILIBRADO'],['narrow','PELO MEIO']]};
+function tacticsHtml(){const t=run.tactics||(run.tactics={press:'normal',width:'balanced'});return `<div class="tactics"><span class="lbl">TÁTICA</span>${Object.entries(TACT).map(([k,list])=>`<div class="seg">${list.map(([v,l])=>`<button class="${t[k]===v?'on':''}" data-tk="${k}" data-tv="${v}">${l}</button>`).join('')}</div>`).join('')}</div>`}
+function badge(p){if(!run)return '';if(run.susp?.[p.name])return '<em class="badge">SUSPENSO</em>';if(run.inj?.[p.name])return '<em class="badge inj">LESIONADO</em>';if(run.yellows?.[p.name])return '<em class="badge yel">1 AMARELO</em>';return ''}
+function attrLine(p){if(!p.group)return '';const a=attrs(p);return `<span class="at" title="Velocidade, chute, passe, desarme">VEL ${a.vel} CHU ${a.chu}<br>PAS ${a.pas} DES ${a.des}</span>`}
+function makeBench(){if(run.bench?.length)return;const u=used();run.bench=['DEF','MID','FWD'].map(g=>{const list=POOL.filter(p=>p.group===g&&!u.has(p.name)&&p.rating>=76&&p.rating<=83),p=list[rand(list.length)];if(p)u.add(p.name);return p}).filter(Boolean)}
+const energyBar=p=>{const e=run?.energy?.[p.name];return e!=null&&e<.995?`<i class="en" style="--e:${Math.round(e*100)}%" title="Fôlego ${Math.round(e*100)}%"></i>`:''};
+function benchHtml(){if(!run.bench?.length)return '';return `<div class="bench"><span class="lbl">BANCO</span><small>Troca grátis no mercado ou na pausa do jogo.</small><div class="row">${run.bench.map(p=>cardHtml(p,-1,'tabindex="-1" disabled','RES')).join('')}</div></div>`}
 // First pick: stars of that position (best five, three shown). Later: three random cards.
 function offer(slot,first){const g=slotGroup(slot),u=used(),list=POOL.filter(p=>p.group===g&&!u.has(p.name));
  if(first){const top=[];for(const p of [...list].sort((a,b)=>b.rating-a.rating))if(top.length<STARS&&!top.some(q=>q.name===p.name))top.push(p);return shuffle(top).slice(0,3)}return weighted(list,3)}
@@ -87,8 +111,8 @@ function weighted(list,n){const pool=[...list],out=[];while(out.length<n&&pool.l
 function flagHtml(code){const t=teamOf(code)||MY_TEAM,f=t.flag;if(f==='bra')return '<i class="flag" style="background:#25804b;box-shadow:inset 0 0 0 3px #25804b,inset 0 0 0 6px #edda49"></i>';if(f==='arg')return '<i class="flag" style="background:linear-gradient(#87c3df 33%,#f2efe2 33% 66%,#87c3df 66%)"></i>';
  const [k,c]=Object.entries(f)[0];if(k==='cross')return `<i class="flag" style="background:linear-gradient(90deg,transparent 25%,${c[1]} 25% 40%,transparent 40%),linear-gradient(transparent 40%,${c[1]} 40% 60%,transparent 60%),${c[0]}"></i>`;
  const step=100/c.length,stops=c.map((x,i)=>`${x} ${i*step}% ${(i+1)*step}%`).join(',');return `<i class="flag" style="background:linear-gradient(${k==='v'?'90deg':'180deg'},${stops})"></i>`}
-function cardHtml(p,slot,extra=''){if(!p)return `<button class="card back" data-slot="${slot}" ${extra}><span class="pos">${slotLabel(slot)}</span><b>?</b><small>ABRIR</small></button>`;
- const tier=p.rating>=90?'gold':p.rating>=84?'silver':'bronze';return `<button class="card ${tier}" data-slot="${slot}" ${extra}><span class="pos">${slotLabel(slot)}</span><b class="ovr">${p.rating}</b><canvas class="spr" data-kit="${TEAM_KIT[p.team]}" data-gk="${slot===0?1:0}" width="18" height="33"></canvas><span class="nm">${p.name}</span><span class="ct">${flagHtml(p.team)}${teamOf(p.team).code}</span></button>`}
+function cardHtml(p,slot,extra='',label){if(!p)return `<button class="card back" data-slot="${slot}" ${extra}><span class="pos">${slotLabel(slot)}</span><b>?</b><small>ABRIR</small></button>`;
+ const tier=p.rating>=90?'gold':p.rating>=84?'silver':'bronze';return `<button class="card ${tier}" data-slot="${slot}" ${extra}><span class="pos">${label??slotLabel(slot)}</span><b class="ovr">${p.rating}</b><canvas class="spr" data-kit="${TEAM_KIT[p.team]}" data-gk="${slot===0?1:0}" width="18" height="33"></canvas><span class="nm">${p.name}</span><span class="ct">${flagHtml(p.team)}${teamOf(p.team).code}</span>${attrLine(p)}${energyBar(p)}${badge(p)}</button>`}
 function formationHtml(clickable){const g=formSlots(run.form||'4-4-2').groups,line=k=>g.map((x,i)=>x===k?i:-1).filter(i=>i>=0),rows=[line('FWD'),line('MID'),line('DEF'),[0]];return '<div class="pitch">'+rows.map(r=>'<div class="row">'+r.map(i=>cardHtml(run.slots[i],i,clickable?'':'tabindex="-1"')).join('')+'</div>').join('')+'</div>'}
 function show(html){const el=$('draft');el.innerHTML=html;paintArt(el);el.classList.remove('hidden');$('menu').classList.add('hidden')}
 function hide(){$('draft').classList.add('hidden')}
@@ -109,7 +133,7 @@ function draftScreen(){const filled=run.slots.filter(Boolean).length,first=fille
  show(`<div class="dhead"><div><div class="eyebrow">DRAFT 94 · ${filled}/11 CARTAS</div><h2>${first?'Escolha a primeira posição':filled<11?'Abra a próxima carta':'Seleção montada'}</h2><p>${first?'A primeira carta aberta traz só craques da posição. As outras trazem três jogadores aleatórios.':filled<11?'Clique numa carta fechada para ver três opções.':'Média '+teamRating()+'. São 7 jogos eliminatórios: 3 eliminatórias, oitavas, quartas, semifinal e final.'}</p></div><div class="dside">${filled===11?'<button class="play" id="dStart">IR PARA A COPA ▶</button>':''}<button class="ghost" id="dQuit">Sair</button></div></div>${formationHtml(true)}`);
  $('draft').querySelectorAll('.card.back').forEach(b=>b.onclick=()=>pickScreen(+b.dataset.slot,first));
  $('dQuit').onclick=quit;if($('dStart'))$('dStart').onclick=()=>{run.status='kit';save();kitScreen()}}
-function kitScreen(){if(!run.kitOptions)run.kitOptions=shuffle(Object.keys(HOME_KITS)).slice(0,3);
+function kitScreen(){makeBench();if(!run.kitOptions)run.kitOptions=shuffle(Object.keys(HOME_KITS)).slice(0,3);
  show(`<div class="dhead"><div><div class="eyebrow">UNIFORME DA RUN</div><h2>Escolha o uniforme do seu time</h2><p>Paletas originais da demo de 1994. O uniforme vale para a Copa inteira; se o adversário usar cores parecidas, ele troca para um uniforme reserva.</p></div></div><div class="choices">${run.kitOptions.map(k=>`<button class="card kit" data-kit="${k}"><span class="pos">KIT</span><canvas class="spr" data-kit="${k}" data-gk="0" width="18" height="33"></canvas><span class="nm">${HOME_KITS[k]||k}</span></button>`).join('')}</div>`);
  $('draft').querySelectorAll('[data-kit].card').forEach(b=>b.onclick=()=>{run.kit=b.dataset.kit;run.status='hub';save();hub()})}
 const coin=(cls='')=>`<i class="coin ${cls}" aria-hidden="true"></i>`;
@@ -147,33 +171,41 @@ function marketScreen(slot){const cur=run.slots[slot],cards=marketFor(slot);
  show(`<div class="dhead"><div><div class="eyebrow">MERCADO · ${ROUNDS[run.round]} · ${slotLabel(slot)}</div><h2>Trocar ${cur.name}?</h2><p>Compre uma das cartas para substituir o atual. O preço vem da nota do jogador. O que você não pode pagar fica em vermelho.</p></div><div class="dside"><div class="coins">${coin('lg')} ${run.coins}<small>SUAS MOEDAS</small></div></div></div>
  <div class="market"><div class="current"><span class="lbl">ATUAL</span>${cardHtml(cur,slot,'tabindex="-1" disabled')}</div><div class="arrow">→</div>
  <div class="offers">${cards.map((p,i)=>{const ok=price(p)<=run.coins;return `<div class="offer ${ok?'':'cant'}">${cardHtml(p,slot,`data-buy="${i}" ${ok?'':'aria-disabled="true"'}`)}${priceTag(p)}</div>`}).join('')}</div></div>
+ ${slot&&run.bench?.length?`<div class="benchswap"><span class="lbl">DO BANCO · GRÁTIS</span><div class="offers">${run.bench.map((p,j)=>`<div class="offer">${cardHtml(p,slot,`data-bench="${j}"`,'RES')}<span class="tag free">TROCAR</span></div>`).join('')}</div></div>`:''}
  <div class="mfoot"><button class="ghost" id="dReroll" ${run.coins<REROLL_COST?'disabled':''}>Re-sortear cartas · ${coin()} ${REROLL_COST}</button><button class="play" id="dBack">VOLTAR</button></div>`);
  $('draft').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const p=cards[+b.dataset.buy],c=price(p),box=b.closest('.offer');if(c>run.coins){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');return}
   if(buy(slot,p))signingReveal(p,slot,c,hub)});
+ $('draft').querySelectorAll('[data-bench]').forEach(b=>b.onclick=()=>{const j=+b.dataset.bench,inn=run.bench[j];run.bench[j]=run.slots[slot];run.slots[slot]=inn;hub()});
  $('dReroll').onclick=()=>{if(run.coins<REROLL_COST)return;run.coins-=REROLL_COST;run.market[run.round+':'+slot]=marketOffer(slot);save();marketScreen(slot)};$('dBack').onclick=hub}
 // Market explanation modal: how swapping works, nothing about whom to buy.
 function marketTip(){run.showTip=false;const m=document.createElement('div');m.className='tipmodal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Mercado');
- m.innerHTML=`<div class="tipbox"><div class="eyebrow">MERCADO ABERTO</div><h3>Você pode trocar jogadores</h3><p>Clique numa carta do seu time para ver três jogadores à venda naquela posição. Comprar substitui o jogador atual; o preço depende da nota.</p><p>Você tem ${coin()} <b>${run.coins}</b>. Cada gol vale ${coin()} ${COINS_PER_GOAL}, e re-sortear as cartas de uma posição custa ${coin()} ${REROLL_COST}.</p><label><input type="checkbox" id="tipHide"> Não mostrar de novo nesta Copa</label><button class="play" id="tipOk">ENTENDI</button></div>`;
+ m.innerHTML=`<div class="tipbox"><div class="eyebrow">MERCADO ABERTO</div><h3>Você pode trocar jogadores</h3><p>Clique numa carta do seu time para ver três jogadores à venda naquela posição. Comprar substitui o jogador atual; o preço depende da nota.</p><p>Você tem ${coin()} <b>${run.coins}</b>. Cada gol vale ${coin()} ${cpg()}, e re-sortear as cartas de uma posição custa ${coin()} ${REROLL_COST}.</p><label><input type="checkbox" id="tipHide"> Não mostrar de novo nesta Copa</label><button class="play" id="tipOk">ENTENDI</button></div>`;
  $('draft').appendChild(m);const close=()=>{if($('tipHide')?.checked)run.hideTip=true;m.remove();removeEventListener('keydown',key,true)},key=e=>{if(['Enter','Escape','Space'].includes(e.code)&&e.target?.id!=='tipHide'){e.preventDefault();e.stopPropagation();close()}};
  $('tipOk').onclick=close;m.onclick=e=>{if(e.target===m)close()};addEventListener('keydown',key,true);requestAnimationFrame(()=>$('tipOk')?.focus())}
+function hubNotes(){const c=chem(),l=lineup(),m=MODS[run.mod];return (m?`<div class="news mod"><b>${m[0]}</b> · ${m[1]}</div>`:'')+(c.notes.length?`<div class="news">Química: ${c.notes.join(' · ')}</div>`:'')+(l.swaps.length?`<div class="news warn">Fora do próximo jogo: ${l.swaps.join(' · ')}</div>`:'')}
 function hub(){const r=run.round,opp=teamOf(run.opponents[r]);
  const bracket=ROUNDS.map((name,i)=>{const res=run.results[i],o=teamOf(run.opponents[i]);return `<li class="${i<r?'done':i===r?'now':''}"><span>${name}</span>${flagHtml(o.code)}<b>${i<=r?o.name:'???'}</b><em>${res?res.text:i===r?'PRÓXIMO':''}</em></li>`}).join('');
  const news=run.lastBuy?`<div class="news">Contratado: <b>${run.lastBuy.name}</b> por ${coin()} ${run.lastBuy.cost}</div>`:run.lastEarned!=null?`<div class="news">Último jogo: <b>+${run.lastEarned}</b> ${coin()}</div>`:'';run.lastBuy=null;
- show(`<div class="dhead"><div><div class="eyebrow">COPA DRAFT 94 · ${ROUNDS[r]}</div><h2>Próximo: ${opp.name}</h2><p>Média do seu time ${teamRating()} × ${Math.round(avg(opp))} do adversário. Cada gol vale ${coin()} ${COINS_PER_GOAL}.</p>${news}</div><div class="dside"><div class="coins">${coin('lg')} ${run.coins}<small>MOEDAS</small></div><button class="play" id="dPlay">JOGAR ${ROUNDS[r]} ▶</button><button class="ghost" id="dQuit">Abandonar</button></div></div>
- <div class="hubgrid"><ol class="bracket">${bracket}</ol>${formationHtml(true)}</div>`);
+ show(`<div class="dhead"><div><div class="eyebrow">COPA DRAFT 94 · ${ROUNDS[r]}</div><h2>Próximo: ${opp.name}</h2><p>Média do seu time ${teamRating()} × ${Math.round(avg(opp))} do adversário. Cada gol vale ${coin()} ${cpg()}.</p>${news}${hubNotes()}</div><div class="dside"><div class="coins">${coin('lg')} ${run.coins}<small>MOEDAS</small></div><button class="play" id="dPlay">JOGAR ${ROUNDS[r]} ▶</button><button class="ghost" id="dQuit">Abandonar</button></div></div>
+ <div class="hubgrid"><div class="lcol"><ol class="bracket">${bracket}</ol>${tacticsHtml()}${benchHtml()}</div>${formationHtml(true)}</div>`);
  $('draft').querySelectorAll('.pitch .card').forEach(b=>{b.onclick=()=>marketScreen(+b.dataset.slot)});
- $('dPlay').onclick=play;if(run.showTip)marketTip();$('dQuit').onclick=()=>{if(confirm('Abandonar esta Copa? O time e as moedas serão perdidos.'))quit()}}
-function play(){const opp=teamOf(run.opponents[run.round]);hide();
- window.COPA94.start({knockout:true,final:run.round===LAST,press:PRESS[run.round]??.3,round:ROUNDS[run.round],teams:[{...myTeam(),formation:run.form||'4-4-2',kit:run.kit||'Brazil',players:run.slots.map((p,i)=>({name:p.name,rating:p.rating,num:NUMS[i]}))},{code:opp.code,name:opp.name,flag:opp.flag,kit:awayKit(run.kit||'Brazil',TEAM_KIT[opp.code]),players:opp.players}],onEnd:ended});$('game').focus()}
-function ended(res){const r=run.round,goals=res.score[0],earned=goals*COINS_PER_GOAL,before=run.coins;run.coins+=earned;run.lastEarned=earned;
+ $('draft').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{run.tactics[b.dataset.tk]=b.dataset.tv;hub()});$('dPlay').onclick=play;if(run.showTip)marketTip();$('dQuit').onclick=()=>{if(confirm('Abandonar esta Copa? O time e as moedas serão perdidos.'))quit()}}
+function play(){const opp=teamOf(run.opponents[run.round]),l=lineup(),c=chem(),en=n=>run.energy?.[n]??1;hide();
+ // the absent serve this game
+ for(const k of ['susp','inj'])for(const n in run[k]||{}){if(--run[k][n]<=0)delete run[k][n]}
+ window.COPA94.start({knockout:true,final:run.round===LAST,press:PRESS[run.round]??.3,round:ROUNDS[run.round],tactics:{...run.tactics},mods:{rain:run.mod==='chuva',keeper:run.mod==='goleiro',heat:run.mod==='calor',crowd:run.mod==='torcida'},teams:[{...myTeam(),formation:run.form||'4-4-2',kit:run.kit||'Brazil',players:l.xi.map((p,i)=>{const b=c.bonus[p.name]||0;return{name:p.name,rating:p.rating+b,num:NUMS[i],energy:en(p.name),...attrs(p,b)}}),bench:l.bench.map(p=>({name:p.name,rating:p.rating,energy:en(p.name),...attrs(p)}))},{code:opp.code,name:opp.name,flag:opp.flag,kit:awayKit(run.kit||'Brazil',TEAM_KIT[opp.code]),players:opp.players.map(p=>({...p,...attrs(p)}))}],onEnd:ended});$('game').focus()}
+// Fatigue between games: energy reported by the engine, +20% recovery for everyone.
+function rest(res){run.energy??={};run.susp??={};run.inj??={};run.yellows??={};for(const e of res.energy||[]){run.energy[e.name]=e.energy;if(e.red){run.susp[e.name]=1;run.yellows[e.name]=0}else if(e.cards){run.yellows[e.name]=(run.yellows[e.name]||0)+e.cards;if(run.yellows[e.name]>=2){run.susp[e.name]=1;run.yellows[e.name]=0}}if(e.injured)run.inj[e.name]=1+(Math.random()<.3?1:0)}
+ for(const n in run.yellows)if(!run.yellows[n])delete run.yellows[n];for(const k in run.energy)run.energy[k]=Math.min(1,run.energy[k]+.2)}
+function ended(res){rest(res);const r=run.round,goals=res.score[0],earned=goals*cpg(),before=run.coins;run.coins+=earned;run.lastEarned=earned;
  const text=`${res.score[0]}×${res.score[1]}${res.pens?` (pên. ${res.pens[0]}×${res.pens[1]})`:res.goldenGoal?' (gol de ouro)':''}`;run.results[r]={text,won:res.won};
  const opp=teamOf(run.opponents[r]);let head,body,next;
- if(!res.won){run.status='out';head='Eliminado.';body=`Caiu nas ${ROUNDS[r].toLowerCase()} para ${opp.name}: ${text}.`;next='NOVO DRAFT ▶'}
+ if(!res.won){run.status='out';head='Eliminado.';body=`Caiu ${/^(OITAVAS|QUARTAS)/.test(ROUNDS[r])?'nas':'na'} ${ROUNDS[r].toLowerCase()} para ${opp.name}: ${text}.`;next='NOVO DRAFT ▶'}
  else if(r===LAST){run.status='champion';head='Campeão!';body=`Final contra ${opp.name}: ${text}. Sua seleção venceu as ${ROUNDS.length} partidas.`;next='NOVO DRAFT ▶'}
  else{run.round++;run.showTip=!run.hideTip;head='Classificado.';body=`${text} contra ${opp.name}. Próxima fase: ${ROUNDS[run.round].toLowerCase()}.`;next='CONTINUAR ▶'}
  const noteHtml='';
  save();setTimeout(()=>{show(`<div class="result"><div class="eyebrow">${ROUNDS[r]} · FIM DE JOGO</div><h2>${head}</h2><p>${body}</p>
-  <div class="earn"><div class="big">${coin('xl')}<b id="dEarn">+0</b></div><div class="calc">${goals} gol${goals===1?'':'s'} × ${coin()} ${COINS_PER_GOAL} = <b>+${earned}</b></div><div class="calc">Saldo: ${coin()} ${before} → <b>${run.coins}</b></div></div>${noteHtml}
+  <div class="earn"><div class="big">${coin('xl')}<b id="dEarn">+0</b></div><div class="calc">${goals} gol${goals===1?'':'s'} × ${coin()} ${cpg()} = <b>+${earned}</b></div><div class="calc">Saldo: ${coin()} ${before} → <b>${run.coins}</b></div></div>${noteHtml}
   <button class="play" id="dNext">${next}</button> <button class="ghost" id="dQuit">Menu</button></div>`);
   let k=0;const el=$('dEarn'),tick=()=>{if(!el||!el.isConnected)return;el.textContent='+'+k;if(k<earned){k++;setTimeout(tick,Math.max(40,500/(earned||1)))}};tick();
   $('dNext').onclick=()=>{if(run.status==='out'||run.status==='champion'){newRun();initialsScreen()}else hub()};$('dQuit').onclick=quit},1600)}
@@ -183,5 +215,5 @@ function init(){try{localStorage.removeItem('copa94-draft');localStorage.removeI
  // Leaving a match from the pause menu ends the run.
  document.addEventListener('copa94-exit',()=>{run=null;pending=null;hide()});const b=$('draftBtn');if(!b)return;b.disabled=false;b.textContent='JOGAR ▶';b.onclick=open}
 if(window.COPA94?.ready)init();else document.addEventListener('copa94-ready',init);
-window.DRAFT94={marketTip,formSlots,FORM_LIST,slotGroup,buy,ROUNDS,cardWeight,price,marketOffer,COINS_PER_GOAL,cleanCode,TEAM_KIT,HOME_KITS,awayKit,TEAMS,POOL,offer:(slot,first)=>offer(slot,first),newRun,get run(){return run},set run(v){run=v}};
+window.DRAFT94={attrs,chem,lineup,MODS,cpg,makeBench,rest,marketTip,formSlots,FORM_LIST,slotGroup,buy,ROUNDS,cardWeight,price,marketOffer,COINS_PER_GOAL,cleanCode,TEAM_KIT,HOME_KITS,awayKit,TEAMS,POOL,offer:(slot,first)=>offer(slot,first),newRun,get run(){return run},set run(v){run=v}};
 })();

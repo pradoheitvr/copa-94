@@ -84,3 +84,19 @@ canvas.rv-stage{position:static;inset:auto;display:block;width:100%;height:auto;
 .tipbox{max-width:360px;margin:16px;padding:18px 20px;border:1px solid var(--yellow);border-radius:5px;background:linear-gradient(180deg,#1d2c17,#0f1d14);box-shadow:0 18px 50px #0009;display:flex;flex-direction:column;gap:9px}
 .tipbox h3{margin:0;font-size:19px;letter-spacing:-.4px}.tipbox .eyebrow{margin:0}.tipbox p{margin:0;font-size:12px;line-height:1.5;color:#d6dcc6}.tipbox p b{color:var(--yellow)}.tipbox label{display:flex;gap:7px;align-items:center;font-size:11px;color:#a9b89f;cursor:pointer}.tipbox .play{align-self:flex-start;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.tipmodal{animation:none}}
+/* Fatigue bar on cards and in the substitutions panel */
+.card{position:relative}.card .en,.sub .en{display:block;height:3px;width:100%;background:#2a3a2e;border-radius:2px;overflow:hidden;margin-top:3px}.card .en::after,.sub .en::after{content:'';display:block;height:100%;width:var(--e);background:linear-gradient(90deg,#d8443a,#e6c34a 50%,#6fcf5a)}
+.lcol{display:flex;flex-direction:column;gap:8px;width:clamp(170px,24vw,230px);min-height:0}.lcol .bracket{width:auto}.bench{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed #2b4532;border-radius:4px}.bench small{font:10px Arial;color:#8fa08a}.bench .lbl,.benchswap .lbl{font:700 8px Arial;letter-spacing:1.4px;color:#a1b096}.bench .row{display:flex;gap:5px}.bench .card{flex:1;min-width:0;width:auto;cursor:default;padding:3px}.bench .card .ovr{font-size:15px}.bench .card .nm{font-size:7px}
+.benchswap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}.tag.free{background:#1f4a2a;border-color:#6fcf5a;color:#c9f5bd}
+#pSubs:empty{display:none}#pSubs{display:flex;flex-direction:column;gap:6px;margin-top:4px}.subs{display:flex;gap:10px}.subs .col{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}.subs .col>span{font:700 8px Arial;letter-spacing:1.4px;color:#a1b096}.subs em{font:11px Arial;color:#7f8f7a}
+.sub{font:700 10px monospace;text-align:left;padding:4px 6px;background:#10261b;color:#e8efe2;border:1px solid #2b4532;border-radius:3px;cursor:pointer}.sub small{opacity:.7}.sub.on{border-color:#e6c34a;background:#2a3215}.sub:disabled{opacity:.45;cursor:default}
+@media(max-width:720px){.lcol{width:auto}}
+/* Attributes, status badges, tactics, run notes */
+.card .at{display:block;font:700 6px/1.25 monospace;letter-spacing:.3px;opacity:.75;margin-top:2px;text-align:center}.bench .card .at,.pitch .card .at{display:none}
+.card .badge{position:absolute;left:3px;top:14px;font:900 6px monospace;letter-spacing:.4px;padding:1px 3px;border-radius:2px;background:#c0302a;color:#fff;z-index:3}.card .badge.inj{background:#d98a1a}.card .badge.yel{background:#e6c34a;color:#222}
+.tactics{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px dashed #2b4532;border-radius:4px}.tactics .lbl{font:700 8px Arial;letter-spacing:1.4px;color:#a1b096}.tactics .seg{display:flex;gap:2px}.tactics .seg button{flex:1;font:700 7px monospace;padding:4px 2px;background:#10261b;color:#cfdac8;border:1px solid #2b4532;border-radius:2px;cursor:pointer}.tactics .seg button.on{background:#e6c34a;color:#1a1a10;border-color:#e6c34a}
+.news.mod{border-color:#5a7fb0;color:#cfe0f5}.news.warn{border-color:#d98a1a;color:#ffd9a8}
+.hubgrid .pitch .card{width:min(clamp(66px,9vw,96px),calc((100vh - 360px)/6))}.lcol{overflow-y:auto;scrollbar-width:thin}.hubgrid{min-height:0}
+.offers .card,.market .current .card{aspect-ratio:3/4.7}.offers .card .at,.market .current .card .at{font-size:7px}
+.benchswap .offer .card{width:clamp(72px,8vw,96px)}.market{min-height:0}
+.benchswap{margin-top:18px}

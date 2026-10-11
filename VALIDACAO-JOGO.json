@@ -35,30 +35,30 @@
     ],
     "stats": [
       {
-        "passes": 16,
+        "passes": 19,
         "completed": 0,
         "shots": 1,
-        "saves": 1,
-        "rebounds": 1,
-        "keeperErrors": 0,
-        "tackles": 3,
-        "tackleAttempts": 4,
+        "saves": 2,
+        "rebounds": 2,
+        "keeperErrors": 1,
+        "tackles": 2,
+        "tackleAttempts": 3,
         "fouls": 0,
-        "possession": 30.53700000000248,
+        "possession": 27.211666666668748,
         "corners": 0,
         "offsides": 0
       },
       {
-        "passes": 63,
-        "completed": 20,
-        "shots": 2,
+        "passes": 61,
+        "completed": 19,
+        "shots": 4,
         "saves": 1,
         "rebounds": 1,
         "keeperErrors": 0,
-        "tackles": 28,
-        "tackleAttempts": 33,
+        "tackles": 24,
+        "tackleAttempts": 29,
         "fouls": 0,
-        "possession": 38.51199999999864,
+        "possession": 40.30999999999754,
         "corners": 0,
         "offsides": 0
       }
@@ -66,52 +66,52 @@
     "time": 240.00833333327938,
     "events": [
       {
-        "type": "throw-in",
-        "team": 1,
-        "detail": "",
-        "time": 230.85
-      },
-      {
-        "type": "pass",
-        "team": 1,
-        "detail": "BATISTUTA",
-        "time": 230.85
-      },
-      {
-        "type": "tackle",
-        "team": 1,
-        "detail": "standing",
-        "time": 232.95
-      },
-      {
-        "type": "pass",
-        "team": 1,
-        "detail": "CANIGGIA",
-        "time": 233.82
-      },
-      {
-        "type": "tackle",
-        "team": 1,
-        "detail": "standing",
-        "time": 235.83
-      },
-      {
         "type": "pass",
         "team": 1,
         "detail": "BALBO",
-        "time": 236.48
+        "time": 230.23
       },
       {
         "type": "throw-in",
         "team": 0,
         "detail": "",
-        "time": 238.87
+        "time": 232.6
       },
       {
         "type": "pass",
         "team": 0,
         "detail": "ROMARIO",
-        "time": 238.87
+        "time": 232.6
+      },
+      {
+        "type": "pass",
+        "team": 1,
+        "detail": "CANIGGIA",
+        "time": 235.02
+      },
+      {
+        "type": "completed-pass",
+        "team": 1,
+        "detail": "CANIGGIA",
+        "time": 236.2
+      },
+      {
+        "type": "pass",
+        "team": 1,
+        "detail": "BATISTUTA",
+        "time": 237.09
+      },
+      {
+        "type": "throw-in",
+        "team": 0,
+        "detail": "",
+        "time": 239.78
+      },
+      {
+        "type": "pass",
+        "team": 0,
+        "detail": "RAI",
+        "time": 239.78
       }
     ]
   },
