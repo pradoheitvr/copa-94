@@ -134,7 +134,7 @@ function draftScreen(){const filled=run.slots.filter(Boolean).length,first=fille
  $('draft').querySelectorAll('.card.back').forEach(b=>b.onclick=()=>pickScreen(+b.dataset.slot,first));
  $('dQuit').onclick=quit;if($('dStart'))$('dStart').onclick=()=>{run.status='kit';save();kitScreen()}}
 function kitScreen(){makeBench();if(!run.kitOptions)run.kitOptions=shuffle(Object.keys(HOME_KITS)).slice(0,3);
- show(`<div class="dhead"><div><div class="eyebrow">UNIFORME DA RUN</div><h2>Escolha o uniforme do seu time</h2><p>Paletas originais da demo de 1994. O uniforme vale para a Copa inteira; se o adversário usar cores parecidas, ele troca para um uniforme reserva.</p></div></div><div class="choices">${run.kitOptions.map(k=>`<button class="card kit" data-kit="${k}"><span class="pos">KIT</span><canvas class="spr" data-kit="${k}" data-gk="0" width="18" height="33"></canvas><span class="nm">${HOME_KITS[k]||k}</span></button>`).join('')}</div>`);
+ show(`<div class="dhead"><div><div class="eyebrow">UNIFORME DA RUN</div><h2>Escolha o uniforme do seu time</h2><p>O uniforme vale para a Copa inteira; se o adversário usar cores parecidas, ele troca para um uniforme reserva.</p></div></div><div class="choices">${run.kitOptions.map(k=>`<button class="card kit" data-kit="${k}"><span class="pos">KIT</span><canvas class="spr" data-kit="${k}" data-gk="0" width="18" height="33"></canvas><span class="nm">${HOME_KITS[k]||k}</span></button>`).join('')}</div>`);
  $('draft').querySelectorAll('[data-kit].card').forEach(b=>b.onclick=()=>{run.kit=b.dataset.kit;run.status='hub';save();hub()})}
 const coin=(cls='')=>`<i class="coin ${cls}" aria-hidden="true"></i>`;
 function pickScreen(slot,first){pending={slot,cards:offer(slot,first)};
