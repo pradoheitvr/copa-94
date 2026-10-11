@@ -151,13 +151,18 @@ function marketScreen(slot){const cur=run.slots[slot],cards=marketFor(slot);
  $('draft').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const p=cards[+b.dataset.buy],c=price(p),box=b.closest('.offer');if(c>run.coins){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');return}
   if(buy(slot,p))signingReveal(p,slot,c,hub)});
  $('dReroll').onclick=()=>{if(run.coins<REROLL_COST)return;run.coins-=REROLL_COST;run.market[run.round+':'+slot]=marketOffer(slot);save();marketScreen(slot)};$('dBack').onclick=hub}
+// Market explanation modal: how swapping works, nothing about whom to buy.
+function marketTip(){run.showTip=false;const m=document.createElement('div');m.className='tipmodal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Mercado');
+ m.innerHTML=`<div class="tipbox"><div class="eyebrow">MERCADO ABERTO</div><h3>Você pode trocar jogadores</h3><p>Clique numa carta do seu time para ver três jogadores à venda naquela posição. Comprar substitui o jogador atual; o preço depende da nota.</p><p>Você tem ${coin()} <b>${run.coins}</b>. Cada gol vale ${coin()} ${COINS_PER_GOAL}, e re-sortear as cartas de uma posição custa ${coin()} ${REROLL_COST}.</p><label><input type="checkbox" id="tipHide"> Não mostrar de novo nesta Copa</label><button class="play" id="tipOk">ENTENDI</button></div>`;
+ $('draft').appendChild(m);const close=()=>{if($('tipHide')?.checked)run.hideTip=true;m.remove();removeEventListener('keydown',key,true)},key=e=>{if(['Enter','Escape','Space'].includes(e.code)&&e.target?.id!=='tipHide'){e.preventDefault();e.stopPropagation();close()}};
+ $('tipOk').onclick=close;m.onclick=e=>{if(e.target===m)close()};addEventListener('keydown',key,true);requestAnimationFrame(()=>$('tipOk')?.focus())}
 function hub(){const r=run.round,opp=teamOf(run.opponents[r]);
  const bracket=ROUNDS.map((name,i)=>{const res=run.results[i],o=teamOf(run.opponents[i]);return `<li class="${i<r?'done':i===r?'now':''}"><span>${name}</span>${flagHtml(o.code)}<b>${i<=r?o.name:'???'}</b><em>${res?res.text:i===r?'PRÓXIMO':''}</em></li>`}).join('');
  const news=run.lastBuy?`<div class="news">Contratado: <b>${run.lastBuy.name}</b> por ${coin()} ${run.lastBuy.cost}</div>`:run.lastEarned!=null?`<div class="news">Último jogo: <b>+${run.lastEarned}</b> ${coin()}</div>`:'';run.lastBuy=null;
  show(`<div class="dhead"><div><div class="eyebrow">COPA DRAFT 94 · ${ROUNDS[r]}</div><h2>Próximo: ${opp.name}</h2><p>Média do seu time ${teamRating()} × ${Math.round(avg(opp))} do adversário. Cada gol vale ${coin()} ${COINS_PER_GOAL}.</p>${news}</div><div class="dside"><div class="coins">${coin('lg')} ${run.coins}<small>MOEDAS</small></div><button class="play" id="dPlay">JOGAR ${ROUNDS[r]} ▶</button><button class="ghost" id="dQuit">Abandonar</button></div></div>
  <div class="hubgrid"><ol class="bracket">${bracket}</ol>${formationHtml(true)}</div>`);
  $('draft').querySelectorAll('.pitch .card').forEach(b=>{b.onclick=()=>marketScreen(+b.dataset.slot)});
- $('dPlay').onclick=play;$('dQuit').onclick=()=>{if(confirm('Abandonar esta Copa? O time e as moedas serão perdidos.'))quit()}}
+ $('dPlay').onclick=play;if(run.showTip)marketTip();$('dQuit').onclick=()=>{if(confirm('Abandonar esta Copa? O time e as moedas serão perdidos.'))quit()}}
 function play(){const opp=teamOf(run.opponents[run.round]);hide();
  window.COPA94.start({knockout:true,final:run.round===LAST,press:PRESS[run.round]??.3,round:ROUNDS[run.round],teams:[{...myTeam(),formation:run.form||'4-4-2',kit:run.kit||'Brazil',players:run.slots.map((p,i)=>({name:p.name,rating:p.rating,num:NUMS[i]}))},{code:opp.code,name:opp.name,flag:opp.flag,kit:awayKit(run.kit||'Brazil',TEAM_KIT[opp.code]),players:opp.players}],onEnd:ended});$('game').focus()}
 function ended(res){const r=run.round,goals=res.score[0],earned=goals*COINS_PER_GOAL,before=run.coins;run.coins+=earned;run.lastEarned=earned;
@@ -165,7 +170,7 @@ function ended(res){const r=run.round,goals=res.score[0],earned=goals*COINS_PER_
  const opp=teamOf(run.opponents[r]);let head,body,next;
  if(!res.won){run.status='out';head='Eliminado.';body=`Caiu nas ${ROUNDS[r].toLowerCase()} para ${opp.name}: ${text}.`;next='NOVO DRAFT ▶'}
  else if(r===LAST){run.status='champion';head='Campeão!';body=`Final contra ${opp.name}: ${text}. Sua seleção venceu as ${ROUNDS.length} partidas.`;next='NOVO DRAFT ▶'}
- else{run.round++;head='Classificado.';body=`${text} contra ${opp.name}. Próxima fase: ${ROUNDS[run.round].toLowerCase()}.`;next='CONTINUAR ▶'}
+ else{run.round++;run.showTip=!run.hideTip;head='Classificado.';body=`${text} contra ${opp.name}. Próxima fase: ${ROUNDS[run.round].toLowerCase()}.`;next='CONTINUAR ▶'}
  const noteHtml='';
  save();setTimeout(()=>{show(`<div class="result"><div class="eyebrow">${ROUNDS[r]} · FIM DE JOGO</div><h2>${head}</h2><p>${body}</p>
   <div class="earn"><div class="big">${coin('xl')}<b id="dEarn">+0</b></div><div class="calc">${goals} gol${goals===1?'':'s'} × ${coin()} ${COINS_PER_GOAL} = <b>+${earned}</b></div><div class="calc">Saldo: ${coin()} ${before} → <b>${run.coins}</b></div></div>${noteHtml}
@@ -178,5 +183,5 @@ function init(){try{localStorage.removeItem('copa94-draft');localStorage.removeI
  // Leaving a match from the pause menu ends the run.
  document.addEventListener('copa94-exit',()=>{run=null;pending=null;hide()});const b=$('draftBtn');if(!b)return;b.disabled=false;b.textContent='JOGAR ▶';b.onclick=open}
 if(window.COPA94?.ready)init();else document.addEventListener('copa94-ready',init);
-window.DRAFT94={formSlots,FORM_LIST,slotGroup,buy,ROUNDS,cardWeight,price,marketOffer,COINS_PER_GOAL,cleanCode,TEAM_KIT,HOME_KITS,awayKit,TEAMS,POOL,offer:(slot,first)=>offer(slot,first),newRun,get run(){return run},set run(v){run=v}};
+window.DRAFT94={marketTip,formSlots,FORM_LIST,slotGroup,buy,ROUNDS,cardWeight,price,marketOffer,COINS_PER_GOAL,cleanCode,TEAM_KIT,HOME_KITS,awayKit,TEAMS,POOL,offer:(slot,first)=>offer(slot,first),newRun,get run(){return run},set run(v){run=v}};
 })();
